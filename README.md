@@ -2,8 +2,6 @@
 
 Production-grade AWS web hosting architecture using **EC2, VPC, Application Load Balancer, Route 53, ACM (SSL/TLS), Nginx and PM2**.
 
-> **Note:** This repository documents the architecture, configuration and operational runbooks for hosting a Node.js web application on AWS. Replace placeholders (`example.com`, account IDs, resource IDs) with your own values. Where a section says *"Adjust to your build"*, edit it so the repo reflects exactly what you deployed.
-
 ---
 
 ## Table of Contents
@@ -65,8 +63,6 @@ Production-grade AWS web hosting architecture using **EC2, VPC, Application Load
 │  └─────────────────────────────────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────┘
 ```
-
-> **Important:** If your EC2 instances are in **public** subnets, redraw the diagram and update the Network Design section accordingly. The diagram must match what you actually built. See [`architecture/`](architecture/) for the request-flow diagram.
 
 ---
 
@@ -149,8 +145,7 @@ Details: [`infrastructure/security-groups.md`](infrastructure/security-groups.md
 Quick start on a fresh instance:
 
 ```bash
-sudo bash nginx/nginx-setup.sh
-# then deploy the app per deployment/application-deployment.md
+
 ```
 
 ---
@@ -189,40 +184,3 @@ Approximate **us-east-1 on-demand** prices (verify at the [AWS Pricing Calculato
 
 ---
 
-## 10. Cleanup
-
-Delete in this order to avoid dependency errors and lingering charges:
-
-1. Route 53 records (alias A, ACM validation CNAME); delete hosted zone if no longer needed
-2. ALB listeners → ALB → target group
-3. EC2 instances (confirm EBS volumes are deleted on termination)
-4. NAT Gateway, then **release the Elastic IP**
-5. Internet Gateway (detach, then delete)
-6. Route table associations and custom route tables
-7. Subnets
-8. Security groups (`app-sg` before `alb-sg`)
-9. VPC
-10. ACM certificate (only after the ALB listener no longer uses it)
-
-Verify in **Billing → Cost Explorer** and **VPC → Elastic IPs** that nothing remains. CLI cleanup commands are in [`infrastructure/vpc-configuration.md`](infrastructure/vpc-configuration.md#cleanup-cli).
-
----
-
-## Repository Structure
-
-```
-aws-production-web-hosting/
-├── README.md
-├── architecture/        # Architecture + request-flow diagrams
-├── infrastructure/      # VPC, security groups, EC2, ALB
-├── nginx/               # Reverse proxy config + setup script
-├── ssl/                 # ACM / TLS configuration
-├── dns/                 # Route 53 configuration
-├── deployment/          # App deployment + PM2
-├── troubleshooting/     # Common issues & fixes
-└── screenshots/         # Evidence of the working deployment
-```
-
-## License
-
-MIT
